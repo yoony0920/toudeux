@@ -2,15 +2,15 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Yoony toudeux</title>
 <meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="toudeux">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light dark;--ink:light-dark(#141414,#f2f2f2);--soft:light-dark(#4d4d4d,#bdbdbd);--line:light-dark(#0003,#fff3);--late:light-dark(#a80f0f,#ffaaa0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#000;color:var(--ink);font:16px/1.4 Aptos,"Segoe UI",system-ui,-apple-system,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--pg,#000);color:var(--ink);font:16px/1.4 Aptos,"Segoe UI",system-ui,-apple-system,sans-serif;overflow-x:clip}
 button,input,textarea,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid #ffd966;outline-offset:-3px}
 [hidden]{display:none!important}
@@ -18,32 +18,31 @@ button,input,textarea,select{font:inherit;color:inherit}
 </style></head><body>
 <style>
 header,main{max-width:1240px;margin:auto;padding:0 16px}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding-block:20px 16px;color:#fff}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding-block:20px 16px;color:var(--pt,#fff)}
 h1{margin:0;font-size:clamp(32px,5vw,44px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
-#day{flex:1 1 150px;color:#d0d0d0}
+#day{flex:1 1 150px}
 #clear{min-height:44px;padding:0 18px;border:0;border-radius:4px;background:#ffd966;color:#1a1400;font-weight:700;cursor:pointer}
-#more{min-height:44px;padding:0 14px;border:1px solid #777;border-radius:4px;background:none;color:#fff;cursor:pointer}
+#more,#bell,#past{min-height:44px;padding:0 14px;border:1px solid currentColor;border-radius:4px;background:none;cursor:pointer}
 #clear:disabled{background:#333;color:#b5b5b5;cursor:default}
 #note{flex:1 1 100%;margin:0;padding:10px 14px;background:#ffd966;color:#1a1400;border-radius:4px}
 </style>
-<header><h1>Yoony toudeux</h1><span id="day"></span><button id="clear" type="button" disabled>Clear completed</button><button id="more" type="button">Sync and backup</button><p id="note" role="status" hidden></p></header>
+<header><h1>Yoony toudeux</h1><span id="day"></span><button id="clear" type="button" disabled>Clear completed</button><button id="past" type="button">View completed</button><button id="bell" type="button" hidden>Reminders</button><button id="more" type="button">Sync and backup</button><p id="note" role="status" hidden></p></header>
 <style>
 main{display:grid;gap:12px;padding-bottom:96px}
 .col{display:contents}
 section{background:var(--tint);align-self:start}
 [data-box=today]{--h:#002060;--tint:light-dark(#caedfb,#0d2740);order:1}
-[data-box=now]{--h:#275317;--tint:light-dark(#d9f2d0,#16290f);order:2}
 [data-box=recurring]{--h:#196b24;--tint:light-dark(#d9f2d0,#16290f);order:3}
 [data-box=high]{--h:#b94a12;--tint:light-dark(#fbe2d5,#3a1c0d);order:4}
 [data-box=low]{--h:#a02b93;--tint:light-dark(#f2ceef,#351031);order:5}
 @media(min-width:820px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.col{display:flex;flex-direction:column;gap:12px}section{align-self:stretch}.col>:last-child{flex:1}}
-h2{margin:0;padding:8px 12px;background:var(--h);color:#fff;font-size:17px;font-weight:400}h2 b{font-weight:800}
+h2{margin:0;padding:8px 12px;background:var(--h);color:var(--ht,#fff);font-size:17px;font-weight:400}h2 b{font-weight:800}
 ul{list-style:none;margin:0;padding:0}
 li,form{display:grid;grid-template-columns:44px 86px minmax(0,1fr) auto 44px;align-items:start;border-bottom:1px solid var(--line)}
 [data-box=today] li,[data-box=today] form{grid-template-columns:44px minmax(0,1fr) auto 44px}
 input[type=checkbox]{appearance:none;width:22px;height:22px;margin:11px;border:2px solid var(--ink);border-radius:4px;cursor:pointer;display:grid;place-items:center}
 input[type=checkbox]:checked{background:var(--h);border-color:var(--h)}
-input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid var(--ht,#fff);border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
 .d,.t{display:block;width:100%;min-height:44px;margin:0;padding:11px 6px;border:0;border-radius:0;background:none;resize:none;overflow:hidden;line-height:22px}
 .d{font-variant-numeric:tabular-nums;font-weight:500}
 ::placeholder{color:var(--soft);opacity:1}
@@ -57,17 +56,19 @@ input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:soli
 .m::before{content:"";position:absolute;left:20px;top:20px;width:4px;height:4px;border-radius:9px;background:var(--ink);box-shadow:0 -7px var(--ink),0 7px var(--ink)}
 .m select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.m:focus-within{outline:3px solid #ffd966;outline-offset:-3px}
 .m option,.m optgroup{color:#141414;background:#fff}
-form{border:0}.plus{height:44px;display:grid;place-items:center;font-size:24px;color:var(--soft)}
-form button{grid-column:-3/-1;min-height:36px;margin:4px;padding:0 14px;border:0;border-radius:4px;background:var(--h);color:#fff;font-weight:700;cursor:pointer}
+form{border:0}form .d{height:30px;min-height:0;width:calc(100% - 10px);margin:7px 0;padding:0 6px;border:1px solid var(--line);border-radius:4px}.plus{height:44px;display:grid;place-items:center;font-size:24px;color:var(--soft)}
+form button{grid-column:-3/-1;min-height:36px;margin:4px;padding:0 14px;border:0;border-radius:4px;background:var(--h);color:var(--ht,#fff);font-weight:700;cursor:pointer}
 #toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);padding:6px 6px 6px 18px;background:#fff;color:#141414;border-radius:6px;box-shadow:0 4px 24px #000a}
 #toast button{min-height:44px;padding:0 16px;border:0;border-radius:4px;background:#141414;color:#fff;font-weight:700;cursor:pointer}
+.links{grid-column:2/-2;display:flex;flex-wrap:wrap;gap:6px;padding:0 6px 8px}.links:empty{display:none}
+.links a{display:inline-flex;align-items:center;min-height:36px;max-width:100%;padding:0 12px;border-radius:4px;background:var(--h);color:var(--ht,#fff);font-size:14px;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
 </style>
 <main>
 <div class="col"><section data-box="today"><h2>TODAY</h2></section><section data-box="high"><h2>DATES + <b>HIGH PRIORITY</b></h2></section></div>
-<div class="col"><section data-box="now"><h2>DATES + DEADLINES</h2></section><section data-box="recurring"><h2>RECURRING</h2></section><section data-box="low"><h2>DATES + <b>LOW PRIORITY</b></h2></section></div>
+<div class="col"><section data-box="recurring"><h2>RECURRING</h2></section><section data-box="low"><h2>DATES + <b>LOW PRIORITY</b></h2></section></div>
 </main>
 <style>
-#foot{max-width:1240px;margin:-84px auto 0;padding:0 16px 90px;color:#c4c4c4;font-size:14px}
+#foot{max-width:1240px;margin:-84px auto 0;padding:0 16px 24px;color:var(--pt,#fff);font-size:14px}
 dialog{width:min(560px,calc(100vw - 32px));border:0;border-radius:8px;padding:22px;background:light-dark(#fff,#1d1d1d);color:var(--ink)}
 dialog::backdrop{background:#000b}
 dialog h3{margin:0 0 6px;font-size:20px}dialog h3:not(:first-child){margin-top:24px}dialog p{margin:0 0 12px}
@@ -77,6 +78,16 @@ dialog label input{display:block;width:100%;min-height:44px;margin-top:4px;paddi
 .btns .go{background:#002060;border-color:#002060;color:#fff;font-weight:700}#syncmsg{min-height:1.4em;margin-top:10px;font-weight:700}
 </style>
 <p id="foot" role="status"></p>
+<style>
+#colors{max-width:1240px;margin:auto;padding:0 16px 100px;color:var(--pt,#fff)}#colors h3{margin:0 0 4px;font-size:20px}#colors>p{margin:0 0 12px}
+#colors details{border-top:1px solid currentColor}#colors details:last-of-type{border-bottom:1px solid currentColor}
+#colors summary{display:flex;align-items:center;justify-content:space-between;min-height:52px;cursor:pointer;font-weight:700;list-style:none}#colors summary::-webkit-details-marker{display:none}
+#colors i{width:56px;height:32px;border-radius:4px;border:2px solid currentColor}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;padding:4px 0 12px}.sw button{height:44px;border:1px solid #8888;border-radius:4px;cursor:pointer}
+#colors label{display:grid;grid-template-columns:92px 1fr;align-items:center;min-height:44px}#colors input{width:100%;height:32px;margin:0;accent-color:currentColor}
+#colors details>:last-child{margin-bottom:14px}#plain{min-height:44px;margin-top:16px;padding:0 16px;border:1px solid currentColor;border-radius:4px;background:none;cursor:pointer}
+</style>
+<div id="colors"><h3>Colors</h3><p>Tap a box to change its color.</p><div id="picks"></div><button type="button" id="plain">Use original colors</button></div>
 <dialog id="dlg" aria-label="Sync and backup">
 <h3>Sync between devices</h3><p>Optional. Uses a private GitHub repository of yours. Enter the same two things on each device.</p>
 <label>Private repository<input id="repo" placeholder="yourname/toudeux-data" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
@@ -85,14 +96,30 @@ dialog label input{display:block;width:100%;min-height:44px;margin-top:4px;paddi
 <h3>Backup</h3><p>Saves your list as a file. Restoring adds the file's items to this list.</p>
 <div class="btns"><button type="button" id="backup">Save a backup</button><button type="button" id="restore">Restore a backup</button><button type="button" id="close">Close</button></div><input type="file" id="file" accept=".json,application/json" hidden>
 </dialog>
+<style>
+#cal select{display:block;width:100%;min-height:44px;margin-top:4px;padding:0 8px;border:1px solid var(--soft);border-radius:4px;background:light-dark(#fff,#1d1d1d);font-weight:400}
+#calgo{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:4px;background:#002060;color:#fff;font-weight:700;text-decoration:none}
+</style>
+<dialog id="cal" aria-label="Add to Google Calendar"><h3>Add to Google Calendar</h3>
+<label>Event<input id="caltitle" autocomplete="off"></label><label>Date<input id="caldate" type="date"></label>
+<label>Start time (leave blank for all day)<input id="caltime" type="time"></label>
+<label>Length<select id="callen"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60" selected>1 hour</option><option value="90">1 hour 30 minutes</option><option value="120">2 hours</option><option value="180">3 hours</option></select></label>
+<p id="calmsg"></p><div class="btns"><a id="calgo" target="_blank" rel="noopener">Open Google Calendar</a><button type="button" id="calclose">Close</button></div></dialog>
+<style>
+#doneitems{max-height:min(52vh,460px);overflow-y:auto;margin:0 -8px 16px;padding:0 8px}
+#doneitems div{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;border-bottom:1px solid var(--line)}
+#doneitems span{flex:1;overflow-wrap:anywhere}#doneitems small{display:block;font-size:13px;color:var(--soft)}
+#doneitems button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--soft);border-radius:4px;background:none;font-weight:700;cursor:pointer}
+</style>
+<dialog id="pastdlg" aria-label="Completed items"><h3>Completed items</h3><p>Restore puts an item back in its box, not ticked. Cleared items are kept here for about six months.</p><div id="doneitems"></div><div class="btns"><button type="button" class="go" id="pastclose">Close</button><button type="button" id="erase">Erase cleared items</button></div></dialog>
 <div id="toast" role="status" hidden><span></span><button type="button" id="undo">Undo</button></div>
 <script>
 {
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
-const NAMES={today:'Today',now:'Dates + deadlines',recurring:'Recurring',high:'High priority',low:'Low priority'};
+const NAMES={today:'Today',recurring:'Recurring',high:'High priority',low:'Low priority'};
 const STAT={progress:'in progress',waiting:'waiting'};
 const items=new Map(),rows=new Map(),ready=true,KEY='toudeux.items',CFG='toudeux.sync',FILE='toudeux.json';
-let all={},undoList=[],toastT,syncT,syncing=false,again=false,broken=false;
+let all={},undoList=[],toastT,syncT,syncing=false,again=false,broken=false,sliding=false;
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 
@@ -110,32 +137,53 @@ function show(s){if(!isDate(s))return s;const[y,m,d]=s.split('-').map(Number);re
 function key(i){if(i.box=='today')return'';const p=isDate(i.date)?i.date:parse(i.date.replace(/\+$/,''),new Date(i.made));return isDate(p)?p:'z'}
 const order=(a,b)=>key(a)<key(b)?-1:key(a)>key(b)?1:a.made-b.made;
 
+// web addresses inside an item's text
+const URLS=/https?:\/\/[^\s<>"]+/gi;
+function links(t){return(t.match(URLS)||[]).map(u=>{u=u.replace(/[.,;:!?)\]]+$/,'');try{return new URL(u)}catch(e){return null}}).filter(Boolean)}
+function short(t){const l=links(t);if(!l.length)return t;let x=t;for(const m of t.match(URLS))x=x.replace(m,' ');return x.replace(/\s+/g,' ').trim()||l[0].hostname.replace(/^www\./,'')}
+function linkName(u){const h=u.hostname.replace(/^www\./,'');return/(^|\.)zoom\.us$/.test(h)?'Join Zoom':h=='meet.google.com'?'Join Google Meet':/^teams\.(microsoft|live)\.com$/.test(h)?'Join Teams':'Open '+h}
+
 function fit(t){t.style.height='auto';t.style.height=Math.max(44,t.scrollHeight)+'px'}
 function note(s){$('#note').textContent=s;$('#note').hidden=!s}
 function toast(s,list){undoList=list;$('#toast span').textContent=s;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').hidden=true,12000)}
 
+// Colours are saved and synced beside the items, under one reserved id
+const PAINT='~colors',SHADES={page:'#000000',today:'#002060',recurring:'#196b24',high:'#b94a12',low:'#a02b93'};
+function hexes(o){const c={};for(const k in SHADES)if(/^#[0-9a-f]{6}$/i.test(o?.[k]??''))c[k]=o[k].toLowerCase();return c}
+// black or white lettering, whichever reads better on that colour
+function on(h){const l=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*l[0]+.7152*l[1]+.0722*l[2]>.179?'#000000':'#ffffff'}
+function paint(c=all[PAINT]?.colors||{}){
+  const set=(e,k,v)=>v?e.style.setProperty(k,v):e.style.removeProperty(k),root=document.documentElement;
+  set(root,'--pg',c.page);set(root,'--pt',c.page&&on(c.page));$('meta[name=theme-color]').content=c.page||SHADES.page;
+  for(const b of $$('section')){const h=c[b.dataset.box];set(b,'--h',h);set(b,'--ht',h&&on(h));set(b,'--tint',h&&`color-mix(in srgb,${h} 24%,light-dark(#fff,#0c0c0c))`)}
+  for(const k in SHADES){const i=$('#chip-'+k);if(i)i.style.background=c[k]||SHADES[k]}
+}
 // Every item, deleted ones included, carries the time it last changed. Newest change wins.
 function clean(o){
   const out={};
   for(const[id,v]of Object.entries(o&&typeof o=='object'?o:{})){
+    if(id==PAINT&&v&&typeof v=='object'){out[id]={colors:hexes(v.colors),upd:Number(v.upd)||0};continue}
     if(!/^[\w-]{1,40}$/.test(id)||!v||typeof v!='object')continue;
-    const upd=Number(v.upd)||0;
-    out[id]=v.gone?{gone:true,upd}:{box:NAMES[v.box]?v.box:'today',date:String(v.date??''),text:String(v.text??''),status:STAT[v.status]?v.status:'',done:!!v.done,made:Number(v.made)||0,upd};
+    const upd=Number(v.upd)||0,item=v=>({box:v.box=='now'?'low':NAMES[v.box]?v.box:'today',date:String(v.date??''),text:String(v.text??''),status:STAT[v.status]?v.status:'',done:!!v.done,made:Number(v.made)||0});
+    out[id]=v.gone?{gone:true,upd,...(v.was&&typeof v.was=='object'?{was:item(v.was)}:{})}:{...item(v),upd};
   }
   return out;
 }
-function merge(a,b){const o={...a};for(const id in b)if(!o[id]||b[id].upd>o[id].upd||(b[id].upd==o[id].upd&&JSON.stringify(b[id])>JSON.stringify(o[id])))o[id]=b[id];
+function merge(a,b){const o={...a};for(const id in b)if(!o[id]||b[id].upd>o[id].upd||(b[id].upd==o[id].upd&&(!!b[id].was!=!!o[id].was?b[id].was:JSON.stringify(b[id])>JSON.stringify(o[id]))))o[id]=b[id];
   for(const id in o)if(o[id].gone&&Date.now()-o[id].upd>180*864e5)delete o[id];return o}
 const same=(a,b)=>{const k=Object.keys(a);return k.length==Object.keys(b).length&&k.every(i=>b[i]&&JSON.stringify(a[i])==JSON.stringify(b[i]))};
 function stored(){const t=localStorage.getItem(KEY);return t?clean(JSON.parse(t)):{}}
+// hands the phone a copy for the widget and reminders
+function tell(){const c=cfg();window.Phone?.save(JSON.stringify(all),c?.repo||'',c?.token||'')}
 function keep(){
-  try{all=merge(stored(),all);localStorage.setItem(KEY,JSON.stringify(all));if(broken){broken=false;note('')}return true}
+  try{all=merge(stored(),all);localStorage.setItem(KEY,JSON.stringify(all));tell();if(broken){broken=false;note('')}return true}
   catch(e){broken=true;note('This browser is not saving your list. Private windows and blocked site data cause this. Save a backup before closing.');return false}
 }
-function spread(){items.clear();for(const id in all)if(!all[id].gone){const{upd,...i}=all[id];items.set(id,i)}}
+function spread(){if(!sliding)paint();items.clear();for(const id in all)if(id!=PAINT&&!all[id].gone){const{upd,...i}=all[id];items.set(id,i)}}
 function write(id){
   const upd=Math.max(Date.now(),(all[id]?.upd||0)+1);
-  all[id]=items.has(id)?{...items.get(id),upd}:{gone:true,upd};
+  const old=all[id],was=old?.gone?old.was:old?.done?(({upd,...i})=>i)(old):null;
+  all[id]=items.has(id)?{...items.get(id),upd}:{gone:true,upd,...(was?{was}:{})};
   keep();clearTimeout(syncT);syncT=setTimeout(sync,2000);foot();
 }
 
@@ -168,7 +216,7 @@ async function sync(){
       if(p.status!=409&&p.status!=422||n==3)throw Error(why(p.status));
     }
   }catch(e){trouble=/^Sync/.test(e.message)?e.message:e instanceof SyntaxError?'Sync stopped: the saved file could not be read, so nothing was changed.':'Could not reach GitHub. Your list is saved on this device and will sync later.'}
-  syncing=false;spread();render();foot();
+  syncing=false;spread();render();foot();if($('#pastdlg').open&&!sure)showPast();
   if(again){again=false;sync()}
 }
 function put(id,change){items.set(id,{...items.get(id),...change});write(id);render()}
@@ -179,19 +227,21 @@ function remove(ids,msg){
 
 function makeRow(id){
   const li=document.createElement('li');
-  li.innerHTML='<input type="checkbox"><input class="d" autocomplete="off" aria-label="Date" placeholder="date"><textarea class="t" rows="1" aria-label="Item" placeholder="what is it?"></textarea><span class="s"></span><span class="m"><select aria-label="Options"></select></span>';
+  li.innerHTML='<input type="checkbox"><input class="d" autocomplete="off" aria-label="Date" placeholder="date"><textarea class="t" rows="1" aria-label="Item" placeholder="what is it?"></textarea><span class="s"></span><span class="m"><select aria-label="Options"></select></span><div class="links"></div>';
   const c=$('[type=checkbox]',li),d=$('.d',li),t=$('.t',li),m=$('select',li);
   c.id='done-'+id;d.id='date-'+id;t.id='text-'+id;m.id='menu-'+id;
   c.onchange=()=>put(id,{done:c.checked});
   t.oninput=()=>fit(t);
   const save=()=>{const i=items.get(id);if(!i)return;
-    const date=i.box=='today'?i.date:(d.value.trim()==show(i.date)?i.date:parse(d.value)),text=t.value.replace(/\s*\n\s*/g,' ').trim();
+    const date=i.box=='today'?i.date:(d.value.trim()==show(i.date)?i.date:parse(d.value)),text=t.dataset.full?t.value.replace(/\s*\n\s*/g,' ').trim():i.text;
     if(!text&&(!date||i.box=='today'))return remove([id],'Item deleted');
     if(date!==i.date||text!==i.text)put(id,{date,text})};
-  d.onchange=save;t.onchange=save;
+  d.onchange=save;
+  t.onfocus=()=>{const i=items.get(id);if(i&&!t.dataset.full){t.dataset.full=1;if(t.value!==i.text)t.value=i.text;fit(t)}};
+  t.onblur=()=>{save();delete t.dataset.full};
   for(const f of[d,t])f.onkeydown=e=>{if(e.isComposing)return;if(e.key=='Enter'){e.preventDefault();f.blur()}if(e.key=='Escape'){const i=items.get(id);d.value=show(i.date);t.value=i.text;f.blur()}};
   m.onchange=()=>{const v=m.value;m.value='';const[k,x]=v.split(':');
-    if(k=='status')put(id,{status:x,done:false});else if(k=='move')put(id,{box:x});else if(k=='delete')remove([id],'Item deleted')};
+    if(k=='status')put(id,{status:x,done:false});else if(k=='move')put(id,{box:x});else if(k=='delete')remove([id],'Item deleted');else if(k=='cal')openCal(id)};
   li.addEventListener('focusout',()=>setTimeout(render));
   return li;
 }
@@ -201,7 +251,8 @@ function fill(li,id,i){
   c.checked=!!i.done;c.setAttribute('aria-label','Done: '+(i.text||show(i.date)));
   d.hidden=i.box=='today';
   if(a!==d)d.value=show(i.date);
-  if(a!==t&&t.value!==i.text){t.value=i.text;}
+  if(a!==t&&t.value!==short(i.text))t.value=short(i.text);
+  const lk=$('.links',li);if(lk.dataset.t!==i.text){lk.dataset.t=i.text;lk.replaceChildren(...links(i.text).map(u=>{const e=document.createElement('a');e.href=u.href;e.target='_blank';e.rel='noopener noreferrer';e.textContent=linkName(u);return e}))}
   $('.s',li).textContent=STAT[i.status]||'';
   const sig=i.box+i.status;
   if(m.dataset.sig!==sig){m.dataset.sig=sig;
@@ -230,7 +281,7 @@ function render(){
 
 for(const s of $$('section')){
   const b=s.dataset.box,ul=document.createElement('ul'),f=document.createElement('form');ul.dataset.list=b;
-  f.innerHTML=`<span class="plus" aria-hidden="true">+</span>${b=='today'?'':`<input class="d" id="new-date-${b}" autocomplete="off" aria-label="Date for new item" placeholder="${b=='recurring'?'12/15+':'12/22'}">`}<textarea class="t" id="new-text-${b}" rows="1" aria-label="New item in ${NAMES[b]}" placeholder="Add an item"></textarea><button>Add</button>`;
+  f.innerHTML=`<span class="plus" aria-hidden="true">+</span>${b=='today'?'':`<input class="d" id="new-date-${b}" autocomplete="off" aria-label="Date for new item" title="Date">`}<textarea class="t" id="new-text-${b}" rows="1" aria-label="New item in ${NAMES[b]}" placeholder="Add an item"></textarea><button>Add</button>`;
   s.append(ul,f);
   const d=$('.d',f),t=$('.t',f);
   t.oninput=()=>fit(t);
@@ -242,12 +293,68 @@ for(const s of $$('section')){
     items.set(id,{box:b,date:b=='today'?'':parse(d.value)||'NA',text,status:'',done:false,made:Date.now()});
     write(id);t.value='';if(d)d.value='';fit(t);render();(d||t).focus()};
 }
-$('#clear').onclick=()=>{const ids=[...items].filter(([,i])=>i.done).map(([id])=>id);if(ids.length)remove(ids,ids.length==1?'1 completed item deleted':ids.length+' completed items deleted')};
+$('#clear').onclick=()=>{const ids=[...items].filter(([,i])=>i.done).map(([id])=>id);if(ids.length)remove(ids,ids.length==1?'1 completed item cleared':ids.length+' completed items cleared')};
 $('#undo').onclick=()=>{for(const[id,i]of undoList){items.set(id,i);write(id)}undoList=[];$('#toast').hidden=true;render()};
 addEventListener('resize',()=>$$('.t').forEach(fit));
 document.fonts?.ready.then(()=>$$('.t').forEach(fit));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 render();
+
+// --- Google Calendar: opens a filled-in event for the person to save
+let calLinks=[];
+function clock(t){const m=t.match(/\b(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*([ap])\.?m\b/i)||t.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);if(!m)return'';let h=+m[1];if(m[3])h=h%12+(m[3].toLowerCase()=='p'?12:0);return pad(h)+':'+(m[2]||'00')}
+function openCal(id){const i=items.get(id),k=key(i);calLinks=links(i.text);
+  $('#caltitle').value=short(i.text);$('#caldate').value=isDate(k)?k:iso(new Date());$('#caltime').value=clock(short(i.text));calUrl();$('#cal').showModal()}
+function calUrl(){
+  const d=$('#caldate').value,t=$('#caltime').value,go=$('#calgo');$('#callen').disabled=!t;
+  if(!d){go.removeAttribute('href');$('#calmsg').textContent='Pick a date first.';return}
+  const[y,m,n]=d.split('-').map(Number),day=x=>iso(x).replace(/-/g,''),tm=x=>day(x)+'T'+pad(x.getHours())+pad(x.getMinutes())+'00';let dates;
+  if(t){const[h,q]=t.split(':').map(Number);dates=tm(new Date(y,m-1,n,h,q))+'/'+tm(new Date(y,m-1,n,h,q+ +$('#callen').value))}
+  else dates=day(new Date(y,m-1,n))+'/'+day(new Date(y,m-1,n+1));
+  const p=new URLSearchParams({action:'TEMPLATE',text:$('#caltitle').value.trim()||'Untitled',dates});
+  if(t)p.set('ctz',Intl.DateTimeFormat().resolvedOptions().timeZone);
+  if(calLinks.length){p.set('location',calLinks[0].href);p.set('details',calLinks.map(u=>u.href).join('\n'))}
+  go.href='https://calendar.google.com/calendar/render?'+p;
+  $('#calmsg').textContent=(calLinks.length?'The meeting link is included. ':'')+'Press Save in Google Calendar to finish.';
+}
+for(const k of['caltitle','caldate','caltime','callen'])$('#'+k).addEventListener('input',calUrl);
+$('#calclose').onclick=()=>$('#cal').close();
+
+// --- completed items
+let sure=0;
+function showPast(){
+  const list=Object.entries(all).filter(([id,i])=>id!=PAINT&&(i.gone?i.was:i.done)).map(([id,i])=>({id,i:i.gone?i.was:i,gone:i.gone,upd:i.upd})).sort((a,b)=>b.upd-a.upd),box=$('#doneitems');
+  box.replaceChildren(...list.map(({id,i,gone})=>{
+    const d=document.createElement('div'),t=document.createElement('span'),m=document.createElement('small'),b=document.createElement('button');
+    t.textContent=short(i.text)||'(no description)';m.textContent=[i.box=='today'||!i.date?'':show(i.date),NAMES[i.box],gone?'cleared':'still in its box'].filter(Boolean).join(' \u00b7 ');t.append(m);
+    b.type='button';b.textContent='Restore';b.setAttribute('aria-label','Restore '+t.firstChild.textContent);
+    b.onclick=()=>{const w=all[id].gone?all[id].was:items.get(id);if(w){items.set(id,{...w,done:false});write(id);render()}showPast()};
+    d.append(t,b);return d}));
+  if(!list.length)box.textContent='Nothing completed yet.';
+  $('#erase').hidden=!list.some(x=>x.gone);$('#erase').textContent='Erase cleared items';sure=0;
+}
+$('#past').onclick=()=>{showPast();$('#pastdlg').showModal()};
+$('#pastclose').onclick=()=>$('#pastdlg').close();
+$('#erase').onclick=()=>{if(!sure){sure=1;$('#erase').textContent='Tap again to erase for good';return}
+  for(const id in all)if(all[id].was)all[id]={gone:true,upd:Math.max(Date.now(),all[id].upd+1)};
+  undoList=[];$('#toast').hidden=true;keep();clearTimeout(syncT);syncT=setTimeout(sync,2000);showPast()};
+
+// --- colour editor at the bottom of the page
+const TRAY=['#000000','#3a3a3a','#8a8a8a','#ffffff','#002060','#1f6fb5','#7cc4ee','#0f766e','#196b24','#7fb069','#d9c400','#f2a65a','#b94a12','#b3261e','#e0527a','#ffd1dc','#a02b93','#5b2a86','#b9a3e3','#6b4423'];
+const PARTS={hue:['Color',360],sat:['Strength',100],lum:['Brightness',100]};
+function toHsl(h){const[r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),x=Math.max(r,g,b),n=Math.min(r,g,b),d=x-n,l=(x+n)/2;
+  return{hue:Math.round(d?60*(x==r?((g-b)/d+6)%6:x==g?(b-r)/d+2:(r-g)/d+4):0),sat:Math.round(d?100*d/(1-Math.abs(2*l-1)):0),lum:Math.round(l*100)}}
+function toHex({hue,sat,lum}){const l=lum/100,a=sat/100*Math.min(l,1-l);return'#'+[0,8,4].map(n=>{const k=(n+hue/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')}).join('')}
+const chosen=()=>({...(all[PAINT]?.colors||{})});
+function saveColors(c){all[PAINT]={colors:hexes(c),upd:Math.max(Date.now(),(all[PAINT]?.upd||0)+1)};keep();paint();clearTimeout(syncT);syncT=setTimeout(sync,2000);foot()}
+function sliders(k){const v=toHsl(chosen()[k]||SHADES[k]);for(const p in PARTS)$('#'+p+'-'+k).value=v[p]}
+$('#picks').innerHTML=Object.keys(SHADES).map(k=>`<details name="colors" data-k="${k}"><summary>${NAMES[k]||'Background'}<i id="chip-${k}"></i></summary><div class="sw">${TRAY.map(h=>`<button type="button" data-h="${h}" style="background:${h}" aria-label="${h}"></button>`).join('')}</div><div>${Object.keys(PARTS).map(p=>`<label>${PARTS[p][0]}<input type="range" id="${p}-${k}" min="0" max="${PARTS[p][1]}"></label>`).join('')}</div></details>`).join('');
+for(const d of $$('#picks details')){const k=d.dataset.k,read=()=>toHex(Object.fromEntries(Object.keys(PARTS).map(p=>[p,+$('#'+p+'-'+k).value])));
+  d.ontoggle=()=>sliders(k);
+  d.addEventListener('click',e=>{const h=e.target.dataset?.h;if(h){saveColors({...chosen(),[k]:h});sliders(k)}});
+  d.addEventListener('input',()=>{sliding=true;paint({...chosen(),[k]:read()})});
+  d.addEventListener('change',()=>{sliding=false;saveColors({...chosen(),[k]:read()})})}
+$('#plain').onclick=()=>{saveColors({});for(const k in SHADES)sliders(k)};
 
 // --- sync and backup window
 const dlg=$('#dlg'),say=t=>$('#syncmsg').textContent=t;
@@ -266,21 +373,23 @@ $('#connect').onclick=async()=>{
   last=0;trouble='';await sync();$('#token').value='';$('#now').hidden=$('#forget').hidden=false;say(trouble||'Connected and synced.');
 };
 $('#now').onclick=async()=>{say('Syncing…');await sync();say($('#foot').textContent)};
-$('#forget').onclick=()=>{localStorage.removeItem(CFG);last=0;trouble='';foot();$('#now').hidden=$('#forget').hidden=true;$('#repo').value='';say('Sync is off on this device. Your list is still here.')};
-$('#backup').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({items:all},null,1)],{type:'application/json'}));a.download='toudeux_backup_'+iso(new Date())+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('#forget').onclick=()=>{localStorage.removeItem(CFG);last=0;trouble='';tell();foot();$('#now').hidden=$('#forget').hidden=true;$('#repo').value='';say('Sync is off on this device. Your list is still here.')};
+$('#backup').onclick=()=>{if(window.Phone)return window.Phone.backup('toudeux_backup_'+iso(new Date())+'.json',JSON.stringify({items:all},null,1));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({items:all},null,1)],{type:'application/json'}));a.download='toudeux_backup_'+iso(new Date())+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('#restore').onclick=()=>$('#file').click();
 $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const got=clean(JSON.parse(await f.text()).items),ids=Object.keys(got).filter(id=>!got[id].gone);if(!ids.length)return say('No items found in that file.');
+  try{const got=clean(JSON.parse(await f.text()).items),ids=Object.keys(got).filter(id=>id!=PAINT&&!got[id].gone);if(!ids.length&&!Object.values(got).some(i=>i.was))return say('No items found in that file.');
     for(const id of ids)if(!items.has(id)){const{upd,...i}=got[id];items.set(id,i);write(id)}
+    for(const id in got)if(got[id].was&&!all[id])all[id]=got[id];keep();
     render();dlg.close()}catch(x){say('That file is not a toudeux backup.')}};
 
 try{all=stored()}catch(e){note('Your saved list could not be read. Restore a backup, or reload the page.')}
-spread();render();foot();sync();
+spread();render();foot();tell();sync();
+if(window.Phone){$('#bell').hidden=false;$('#bell').onclick=()=>window.Phone.reminders()}
 addEventListener('storage',e=>{if(e.key==KEY&&e.newValue){try{all=merge(all,stored())}catch(x){return}spread();render()}if(e.key==CFG)foot()});
 addEventListener('online',sync);addEventListener('offline',foot);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+document.addEventListener('visibilitychange',()=>{clearTimeout(syncT);sync()});
 setInterval(()=>{if(!document.hidden)sync()},60000);
 navigator.storage?.persist?.();
-if(location.protocol.startsWith('http'))navigator.serviceWorker?.register('sw.js').catch(()=>{});
+if(!window.Phone&&location.protocol.startsWith('http'))navigator.serviceWorker?.register('sw.js').catch(()=>{});
 }
 </script></body></html>
