@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Yoony toudeux</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="toudeux">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#141414,#f2f2f2);--soft:light-dark(#4d4d4d,#bdbdbd);--line:light-dark(#0003,#fff3);--late:light-dark(#a80f0f,#ffaaa0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#000;color:var(--ink);font:16px/1.4 Aptos,"Segoe UI",system-ui,-apple-system,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #ffd966;outline-offset:-3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header,main{max-width:1240px;margin:auto;padding:0 16px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding-block:20px 16px;color:#fff}
+h1{margin:0;font-size:clamp(32px,5vw,44px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
+#day{flex:1 1 150px;color:#d0d0d0}
+#clear{min-height:44px;padding:0 18px;border:0;border-radius:4px;background:#ffd966;color:#1a1400;font-weight:700;cursor:pointer}
+#more{min-height:44px;padding:0 14px;border:1px solid #777;border-radius:4px;background:none;color:#fff;cursor:pointer}
+#clear:disabled{background:#333;color:#b5b5b5;cursor:default}
+#note{flex:1 1 100%;margin:0;padding:10px 14px;background:#ffd966;color:#1a1400;border-radius:4px}
+</style>
+<header><h1>Yoony toudeux</h1><span id="day"></span><button id="clear" type="button" disabled>Clear completed</button><button id="more" type="button">Sync and backup</button><p id="note" role="status" hidden></p></header>
+<style>
+main{display:grid;gap:12px;padding-bottom:96px}
+.col{display:contents}
+section{background:var(--tint);align-self:start}
+[data-box=today]{--h:#002060;--tint:light-dark(#caedfb,#0d2740);order:1}
+[data-box=now]{--h:#275317;--tint:light-dark(#d9f2d0,#16290f);order:2}
+[data-box=recurring]{--h:#196b24;--tint:light-dark(#d9f2d0,#16290f);order:3}
+[data-box=high]{--h:#b94a12;--tint:light-dark(#fbe2d5,#3a1c0d);order:4}
+[data-box=low]{--h:#a02b93;--tint:light-dark(#f2ceef,#351031);order:5}
+@media(min-width:820px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.col{display:flex;flex-direction:column;gap:12px}section{align-self:stretch}.col>:last-child{flex:1}}
+h2{margin:0;padding:8px 12px;background:var(--h);color:#fff;font-size:17px;font-weight:400}h2 b{font-weight:800}
+ul{list-style:none;margin:0;padding:0}
+li,form{display:grid;grid-template-columns:44px 86px minmax(0,1fr) auto 44px;align-items:start;border-bottom:1px solid var(--line)}
+[data-box=today] li,[data-box=today] form{grid-template-columns:44px minmax(0,1fr) auto 44px}
+input[type=checkbox]{appearance:none;width:22px;height:22px;margin:11px;border:2px solid var(--ink);border-radius:4px;cursor:pointer;display:grid;place-items:center}
+input[type=checkbox]:checked{background:var(--h);border-color:var(--h)}
+input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.d,.t{display:block;width:100%;min-height:44px;margin:0;padding:11px 6px;border:0;border-radius:0;background:none;resize:none;overflow:hidden;line-height:22px}
+.d{font-variant-numeric:tabular-nums;font-weight:500}
+::placeholder{color:var(--soft);opacity:1}
+.s{align-self:center;margin:0 4px;padding:2px 8px;border-radius:99px;font-size:13px;font-weight:700;white-space:nowrap}
+.s:empty{display:none}
+.progress .s{background:#ffd966;color:#1a1400}.progress .t{font-weight:700}
+.waiting .s{background:#bdd7ee;color:#0b2239}.waiting .t{font-style:italic}
+.late .d{color:var(--late);font-weight:800}
+.done .d,.done .t{text-decoration:line-through;color:var(--soft);font-weight:400}.done .s{display:none}
+.m{grid-column:-2/-1;grid-row:1;position:relative;width:44px;height:44px}
+.m::before{content:"";position:absolute;left:20px;top:20px;width:4px;height:4px;border-radius:9px;background:var(--ink);box-shadow:0 -7px var(--ink),0 7px var(--ink)}
+.m select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.m:focus-within{outline:3px solid #ffd966;outline-offset:-3px}
+.m option,.m optgroup{color:#141414;background:#fff}
+form{border:0}.plus{height:44px;display:grid;place-items:center;font-size:24px;color:var(--soft)}
+form button{grid-column:-3/-1;min-height:36px;margin:4px;padding:0 14px;border:0;border-radius:4px;background:var(--h);color:#fff;font-weight:700;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);padding:6px 6px 6px 18px;background:#fff;color:#141414;border-radius:6px;box-shadow:0 4px 24px #000a}
+#toast button{min-height:44px;padding:0 16px;border:0;border-radius:4px;background:#141414;color:#fff;font-weight:700;cursor:pointer}
+</style>
+<main>
+<div class="col"><section data-box="today"><h2>TODAY</h2></section><section data-box="high"><h2>DATES + <b>HIGH PRIORITY</b></h2></section></div>
+<div class="col"><section data-box="now"><h2>DATES + DEADLINES</h2></section><section data-box="recurring"><h2>RECURRING</h2></section><section data-box="low"><h2>DATES + <b>LOW PRIORITY</b></h2></section></div>
+</main>
+<style>
+#foot{max-width:1240px;margin:-84px auto 0;padding:0 16px 90px;color:#c4c4c4;font-size:14px}
+dialog{width:min(560px,calc(100vw - 32px));border:0;border-radius:8px;padding:22px;background:light-dark(#fff,#1d1d1d);color:var(--ink)}
+dialog::backdrop{background:#000b}
+dialog h3{margin:0 0 6px;font-size:20px}dialog h3:not(:first-child){margin-top:24px}dialog p{margin:0 0 12px}
+dialog label{display:block;margin-bottom:12px;font-weight:700}
+dialog label input{display:block;width:100%;min-height:44px;margin-top:4px;padding:0 10px;border:1px solid var(--soft);border-radius:4px;background:none;font-weight:400}
+.btns{display:flex;flex-wrap:wrap;gap:10px}.btns button{min-height:44px;padding:0 16px;border:1px solid var(--soft);border-radius:4px;background:none;cursor:pointer}
+.btns .go{background:#002060;border-color:#002060;color:#fff;font-weight:700}#syncmsg{min-height:1.4em;margin-top:10px;font-weight:700}
+</style>
+<p id="foot" role="status"></p>
+<dialog id="dlg" aria-label="Sync and backup">
+<h3>Sync between devices</h3><p>Optional. Uses a private GitHub repository of yours. Enter the same two things on each device.</p>
+<label>Private repository<input id="repo" placeholder="yourname/toudeux-data" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<label>Access token<input id="token" type="password" autocomplete="off"></label>
+<div class="btns"><button type="button" class="go" id="connect">Connect</button><button type="button" id="now">Sync now</button><button type="button" id="forget">Turn off sync here</button></div><p id="syncmsg" role="status"></p>
+<h3>Backup</h3><p>Saves your list as a file. Restoring adds the file's items to this list.</p>
+<div class="btns"><button type="button" id="backup">Save a backup</button><button type="button" id="restore">Restore a backup</button><button type="button" id="close">Close</button></div><input type="file" id="file" accept=".json,application/json" hidden>
+</dialog>
+<div id="toast" role="status" hidden><span></span><button type="button" id="undo">Undo</button></div>
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const NAMES={today:'Today',now:'Dates + deadlines',recurring:'Recurring',high:'High priority',low:'Low priority'};
+const STAT={progress:'in progress',waiting:'waiting'};
+const items=new Map(),rows=new Map(),ready=true,KEY='toudeux.items',CFG='toudeux.sync',FILE='toudeux.json';
+let all={},undoList=[],toastT,syncT,syncing=false,again=false,broken=false;
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+
+// "12/22" or "1/5/27" -> 2026-12-22; anything else stays as typed ("NA", "12/15+", "Mondays")
+function parse(raw,ref=new Date()){
+  const s=raw.trim(),m=s.match(/^(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2}|\d{4}))?$/);
+  if(!m)return s;
+  let y=m[3]?+m[3]+(m[3].length<3?2000:0):ref.getFullYear(),d=new Date(y,m[1]-1,+m[2]);
+  if(d.getMonth()!=m[1]-1)return s;
+  if(!m[3]&&ref-d>90*864e5)d=new Date(y+1,m[1]-1,+m[2]);
+  return iso(d);
+}
+const isDate=s=>/^\d{4}-\d\d-\d\d$/.test(s);
+function show(s){if(!isDate(s))return s;const[y,m,d]=s.split('-').map(Number);return m+'/'+d+(y==new Date().getFullYear()?'':'/'+String(y).slice(2))}
+function key(i){if(i.box=='today')return'';const p=isDate(i.date)?i.date:parse(i.date.replace(/\+$/,''),new Date(i.made));return isDate(p)?p:'z'}
+const order=(a,b)=>key(a)<key(b)?-1:key(a)>key(b)?1:a.made-b.made;
+
+function fit(t){t.style.height='auto';t.style.height=Math.max(44,t.scrollHeight)+'px'}
+function note(s){$('#note').textContent=s;$('#note').hidden=!s}
+function toast(s,list){undoList=list;$('#toast span').textContent=s;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').hidden=true,12000)}
+
+// Every item, deleted ones included, carries the time it last changed. Newest change wins.
+function clean(o){
+  const out={};
+  for(const[id,v]of Object.entries(o&&typeof o=='object'?o:{})){
+    if(!/^[\w-]{1,40}$/.test(id)||!v||typeof v!='object')continue;
+    const upd=Number(v.upd)||0;
+    out[id]=v.gone?{gone:true,upd}:{box:NAMES[v.box]?v.box:'today',date:String(v.date??''),text:String(v.text??''),status:STAT[v.status]?v.status:'',done:!!v.done,made:Number(v.made)||0,upd};
+  }
+  return out;
+}
+function merge(a,b){const o={...a};for(const id in b)if(!o[id]||b[id].upd>o[id].upd||(b[id].upd==o[id].upd&&JSON.stringify(b[id])>JSON.stringify(o[id])))o[id]=b[id];
+  for(const id in o)if(o[id].gone&&Date.now()-o[id].upd>180*864e5)delete o[id];return o}
+const same=(a,b)=>{const k=Object.keys(a);return k.length==Object.keys(b).length&&k.every(i=>b[i]&&JSON.stringify(a[i])==JSON.stringify(b[i]))};
+function stored(){const t=localStorage.getItem(KEY);return t?clean(JSON.parse(t)):{}}
+function keep(){
+  try{all=merge(stored(),all);localStorage.setItem(KEY,JSON.stringify(all));if(broken){broken=false;note('')}return true}
+  catch(e){broken=true;note('This browser is not saving your list. Private windows and blocked site data cause this. Save a backup before closing.');return false}
+}
+function spread(){items.clear();for(const id in all)if(!all[id].gone){const{upd,...i}=all[id];items.set(id,i)}}
+function write(id){
+  const upd=Math.max(Date.now(),(all[id]?.upd||0)+1);
+  all[id]=items.has(id)?{...items.get(id),upd}:{gone:true,upd};
+  keep();clearTimeout(syncT);syncT=setTimeout(sync,2000);foot();
+}
+
+// --- optional sync: one file in the person's own private GitHub repository
+const cfg=()=>{try{return JSON.parse(localStorage.getItem(CFG)||'null')}catch(e){return null}};
+let last=0,trouble='';
+function foot(){const c=cfg();$('#foot').textContent=!c?'Saved on this device only.':trouble?trouble:!navigator.onLine?'Offline. Saved on this device; it will sync when you reconnect.':last?'Synced at '+new Date(last).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.':'Saved on this device. Not synced yet.'}
+async function api(c,path,opt={}){
+  const a=await fetch('https://api.github.com/repos/'+c.repo+path,{cache:'no-store',...opt,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+c.token}});
+  return a;
+}
+const enc=t=>{let b='';for(const x of new TextEncoder().encode(t))b+=String.fromCharCode(x);return btoa(b)};
+const dec=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),x=>x.charCodeAt(0)));
+const why=n=>n==401?'Sync stopped: the access token is wrong or has expired.':n==403||n==404?'Sync stopped: the token cannot open that repository, or lacks Contents read and write access.':'Sync did not work this time (error '+n+'). It will try again.';
+async function sync(){
+  const c=cfg();if(!c)return;
+  if(syncing){again=true;return}
+  if(!navigator.onLine)return foot();
+  syncing=true;
+  try{
+    for(let n=0;n<4;n++){
+      const g=await api(c,'/contents/'+FILE);
+      let sha,there={};
+      if(g.ok){const f=await g.json();sha=f.sha;there=clean(JSON.parse(dec(f.content)).items)}
+      else if(g.status!=404)throw Error(why(g.status));
+      all=merge(all,there);keep();
+      if(sha&&same(all,there)){trouble='';last=Date.now();break}
+      const p=await api(c,'/contents/'+FILE,{method:'PUT',body:JSON.stringify({message:'Update list',content:enc(JSON.stringify({items:all})),...(sha?{sha}:{})})});
+      if(p.ok){trouble='';last=Date.now();break}
+      if(p.status!=409&&p.status!=422||n==3)throw Error(why(p.status));
+    }
+  }catch(e){trouble=/^Sync/.test(e.message)?e.message:e instanceof SyntaxError?'Sync stopped: the saved file could not be read, so nothing was changed.':'Could not reach GitHub. Your list is saved on this device and will sync later.'}
+  syncing=false;spread();render();foot();
+  if(again){again=false;sync()}
+}
+function put(id,change){items.set(id,{...items.get(id),...change});write(id);render()}
+function remove(ids,msg){
+  const list=ids.map(id=>[id,{...items.get(id)}]);
+  ids.forEach(id=>{items.delete(id);write(id)});render();toast(msg,list);
+}
+
+function makeRow(id){
+  const li=document.createElement('li');
+  li.innerHTML='<input type="checkbox"><input class="d" autocomplete="off" aria-label="Date" placeholder="date"><textarea class="t" rows="1" aria-label="Item" placeholder="what is it?"></textarea><span class="s"></span><span class="m"><select aria-label="Options"></select></span>';
+  const c=$('[type=checkbox]',li),d=$('.d',li),t=$('.t',li),m=$('select',li);
+  c.id='done-'+id;d.id='date-'+id;t.id='text-'+id;m.id='menu-'+id;
+  c.onchange=()=>put(id,{done:c.checked});
+  t.oninput=()=>fit(t);
+  const save=()=>{const i=items.get(id);if(!i)return;
+    const date=i.box=='today'?i.date:(d.value.trim()==show(i.date)?i.date:parse(d.value)),text=t.value.replace(/\s*\n\s*/g,' ').trim();
+    if(!text&&(!date||i.box=='today'))return remove([id],'Item deleted');
+    if(date!==i.date||text!==i.text)put(id,{date,text})};
+  d.onchange=save;t.onchange=save;
+  for(const f of[d,t])f.onkeydown=e=>{if(e.isComposing)return;if(e.key=='Enter'){e.preventDefault();f.blur()}if(e.key=='Escape'){const i=items.get(id);d.value=show(i.date);t.value=i.text;f.blur()}};
+  m.onchange=()=>{const v=m.value;m.value='';const[k,x]=v.split(':');
+    if(k=='status')put(id,{status:x,done:false});else if(k=='move')put(id,{box:x});else if(k=='delete')remove([id],'Item deleted')};
+  li.addEventListener('focusout',()=>setTimeout(render));
+  return li;
+}
+function fill(li,id,i){
+  const a=document.activeElement,d=$('.d',li),t=$('.t',li),c=$('[type=checkbox]',li),m=$('select',li);
+  li.className=(i.done?'done ':'')+(i.status||'')+(!i.done&&isDate(i.date)&&i.box!='today'&&i.date<iso(new Date())?' late':'');
+  c.checked=!!i.done;c.setAttribute('aria-label','Done: '+(i.text||show(i.date)));
+  d.hidden=i.box=='today';
+  if(a!==d)d.value=show(i.date);
+  if(a!==t&&t.value!==i.text){t.value=i.text;}
+  $('.s',li).textContent=STAT[i.status]||'';
+  const sig=i.box+i.status;
+  if(m.dataset.sig!==sig){m.dataset.sig=sig;
+    m.innerHTML='<option value="" hidden></option><optgroup label="Status">'+[['','Not started'],['progress','In progress'],['waiting','Waiting']].filter(s=>s[0]!=(i.status||'')).map(s=>`<option value="status:${s[0]}">${s[1]}</option>`).join('')+'</optgroup><optgroup label="Move to">'+Object.keys(NAMES).filter(b=>b!=i.box).map(b=>`<option value="move:${b}">${NAMES[b]}</option>`).join('')+'</optgroup><optgroup label="Remove"><option value="delete">Delete</option></optgroup>';m.value=''}
+}
+function render(){
+  for(const[id,li]of rows)if(!items.has(id)){li.remove();rows.delete(id)}
+  const editing=document.activeElement?.closest?.('li');
+  for(const ul of $$('ul')){
+    const list=[...items].filter(([,i])=>i.box==ul.dataset.list).sort((a,b)=>order(a[1],b[1]));
+    let at=ul.firstElementChild;
+    for(const[id,i]of list){
+      let li=rows.get(id);if(!li)rows.set(id,li=makeRow(id));
+      fill(li,id,i);
+      // never move the row being typed in; it settles when the field loses focus
+      if(editing&&ul.contains(editing)&&li.parentNode===ul)at=li.nextElementSibling;
+      else if(li===at)at=at.nextElementSibling;
+      else ul.insertBefore(li,at);
+      fit($('.t',li));
+    }
+  }
+  const n=[...items.values()].filter(i=>i.done).length;
+  $('#clear').disabled=!ready||!n;$('#clear').textContent=n?`Clear completed (${n})`:'Clear completed';
+  $('#day').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+}
+
+for(const s of $$('section')){
+  const b=s.dataset.box,ul=document.createElement('ul'),f=document.createElement('form');ul.dataset.list=b;
+  f.innerHTML=`<span class="plus" aria-hidden="true">+</span>${b=='today'?'':`<input class="d" id="new-date-${b}" autocomplete="off" aria-label="Date for new item" placeholder="${b=='recurring'?'12/15+':'12/22'}">`}<textarea class="t" id="new-text-${b}" rows="1" aria-label="New item in ${NAMES[b]}" placeholder="Add an item"></textarea><button>Add</button>`;
+  s.append(ul,f);
+  const d=$('.d',f),t=$('.t',f);
+  t.oninput=()=>fit(t);
+  t.onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing){e.preventDefault();f.requestSubmit()}};
+  if(d)d.onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing){e.preventDefault();t.focus()}};
+  f.onsubmit=e=>{e.preventDefault();
+    const text=t.value.replace(/\s*\n\s*/g,' ').trim();if(!text)return t.focus();
+    const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    items.set(id,{box:b,date:b=='today'?'':parse(d.value)||'NA',text,status:'',done:false,made:Date.now()});
+    write(id);t.value='';if(d)d.value='';fit(t);render();(d||t).focus()};
+}
+$('#clear').onclick=()=>{const ids=[...items].filter(([,i])=>i.done).map(([id])=>id);if(ids.length)remove(ids,ids.length==1?'1 completed item deleted':ids.length+' completed items deleted')};
+$('#undo').onclick=()=>{for(const[id,i]of undoList){items.set(id,i);write(id)}undoList=[];$('#toast').hidden=true;render()};
+addEventListener('resize',()=>$$('.t').forEach(fit));
+document.fonts?.ready.then(()=>$$('.t').forEach(fit));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+render();
+
+// --- sync and backup window
+const dlg=$('#dlg'),say=t=>$('#syncmsg').textContent=t;
+$('#more').onclick=()=>{const c=cfg();$('#repo').value=c?.repo||'';$('#token').value='';$('#token').placeholder=c?'saved on this device':'github_pat_…';$('#now').hidden=$('#forget').hidden=!c;say('');dlg.showModal()};
+$('#close').onclick=()=>dlg.close();
+$('#connect').onclick=async()=>{
+  const repo=$('#repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/(\.git)?\/?$/,''),token=$('#token').value.trim()||cfg()?.token;
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo))return say('Enter the repository as yourname/toudeux-data.');
+  if(!token)return say('Paste your access token.');
+  say('Connecting…');
+  try{
+    const a=await api({repo,token},'');if(!a.ok)return say(why(a.status));
+    if((await a.json()).private!==true)return say('That repository is public, so anyone could read your list. Make it private, then connect.');
+  }catch(e){return say('Could not reach GitHub. Check your connection.')}
+  try{localStorage.setItem(CFG,JSON.stringify({repo,token}))}catch(e){return say('This browser would not save the settings.')}
+  last=0;trouble='';await sync();$('#token').value='';$('#now').hidden=$('#forget').hidden=false;say(trouble||'Connected and synced.');
+};
+$('#now').onclick=async()=>{say('Syncing…');await sync();say($('#foot').textContent)};
+$('#forget').onclick=()=>{localStorage.removeItem(CFG);last=0;trouble='';foot();$('#now').hidden=$('#forget').hidden=true;$('#repo').value='';say('Sync is off on this device. Your list is still here.')};
+$('#backup').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({items:all},null,1)],{type:'application/json'}));a.download='toudeux_backup_'+iso(new Date())+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('#restore').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const got=clean(JSON.parse(await f.text()).items),ids=Object.keys(got).filter(id=>!got[id].gone);if(!ids.length)return say('No items found in that file.');
+    for(const id of ids)if(!items.has(id)){const{upd,...i}=got[id];items.set(id,i);write(id)}
+    render();dlg.close()}catch(x){say('That file is not a toudeux backup.')}};
+
+try{all=stored()}catch(e){note('Your saved list could not be read. Restore a backup, or reload the page.')}
+spread();render();foot();sync();
+addEventListener('storage',e=>{if(e.key==KEY&&e.newValue){try{all=merge(all,stored())}catch(x){return}spread();render()}if(e.key==CFG)foot()});
+addEventListener('online',sync);addEventListener('offline',foot);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+setInterval(()=>{if(!document.hidden)sync()},60000);
+navigator.storage?.persist?.();
+if(location.protocol.startsWith('http'))navigator.serviceWorker?.register('sw.js').catch(()=>{});
+}
+</script></body></html>
