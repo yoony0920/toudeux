@@ -85,18 +85,21 @@ dialog label input{display:block;width:100%;min-height:44px;margin-top:4px;paddi
 </style>
 <p id="foot" role="status"></p>
 <style>
-#colors{max-width:1240px;margin:auto;padding:0 16px 100px;color:var(--pt,#fff)}#colors h3{margin:0 0 4px;font-size:20px}#colors>p{margin:0 0 12px}
+#colors{position:fixed;inset:0 0 0 auto;width:min(420px,100vw);max-width:none;height:100%;max-height:none;margin:0;padding:0 16px 40px;border-radius:0;border-left:1px solid #8888;overflow-y:auto;overscroll-behavior:contain;background:var(--pg,#000);color:var(--pt,#fff)}
+#colors::backdrop{background:#0004}#colors>p{margin:0 0 12px}
+.bar{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;margin:0 -16px 6px;padding:12px 16px;background:var(--pg,#000)}.bar h3{margin:0}
+#gearclose{min-height:40px;padding:0 18px;border:1px solid currentColor;border-radius:4px;background:none;font-weight:700;cursor:pointer}
 #colors details{border-top:1px solid currentColor}#colors details:last-of-type{border-bottom:1px solid currentColor}
 #colors summary{display:flex;align-items:center;justify-content:space-between;min-height:52px;cursor:pointer;font-weight:700;list-style:none}#colors summary::-webkit-details-marker{display:none}
 #colors i{width:56px;height:32px;border-radius:4px;border:2px solid currentColor}
 .sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;padding:4px 0 12px}.sw button{height:44px;border:1px solid #8888;border-radius:4px;cursor:pointer}
-#colors label{display:grid;grid-template-columns:92px 1fr;align-items:center;min-height:44px}#colors input[type=range]{width:100%;height:32px;margin:0;accent-color:currentColor}
+#colors label{margin:0;font-weight:400;display:grid;grid-template-columns:92px 1fr;align-items:center;min-height:44px}#colors input[type=range]{min-height:0;padding:0;border:0;width:100%;height:32px;margin:0;accent-color:currentColor}
 #colors details>:last-child{margin-bottom:14px}#colors h4{margin:10px 0 4px;font-size:15px}
-#colors input[type=text],#colors select{width:100%;min-height:42px;padding:0 10px;border:1px solid currentColor;border-radius:4px;background:var(--pg,#000);color:var(--pt,#fff)}#colors option{color:#141414;background:#fff}
+#colors input[type=text],#colors select{margin:0;width:100%;min-height:42px;padding:0 10px;border:1px solid currentColor;border-radius:4px;background:var(--pg,#000);color:var(--pt,#fff)}#colors option{color:#141414;background:#fff}
 .mv{display:flex;gap:8px;padding:6px 0}.mv button{flex:1;min-height:42px;border:1px solid currentColor;border-radius:4px;background:none;font-weight:700;cursor:pointer}.mv button:disabled{opacity:.4;cursor:default}
 #colors summary span{flex:1;overflow-wrap:anywhere}#colors summary small{margin-right:12px;font-weight:400;font-size:14px}#colors output{grid-column:2;font-size:14px;margin:-6px 0 8px}#plain,#relay{min-height:44px;margin:16px 6px 0 0;padding:0 16px;border:1px solid currentColor;border-radius:4px;background:none;cursor:pointer}
 </style>
-<div id="colors"><h3 id="settings" tabindex="-1">Settings</h3><p>Tap a box to rename it, move it, resize it, hide it or change its color.</p><div id="picks"></div><button type="button" id="plain">Use original colors</button> <button type="button" id="relay">Use original layout and names</button></div>
+<dialog id="colors" aria-labelledby="settings"><div class="bar"><h3 id="settings">Settings</h3><button type="button" id="gearclose">Done</button></div><p>Tap a box to rename it, move it, resize it, hide it or change its color.</p><div id="picks"></div><button type="button" id="plain">Use original colors</button> <button type="button" id="relay">Use original layout and names</button></dialog>
 <dialog id="dlg" aria-label="Sync and backup">
 <h3>Sync between devices</h3><p>Optional. Uses a private GitHub repository of yours. Enter the same two things on each device.</p>
 <label>Private repository<input id="repo" placeholder="yourname/toudeux-data" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
@@ -404,7 +407,11 @@ for(const k of BOXES){const d=$(`#picks [data-k=${k}]`);
   for(const b of $$('[data-mv]',d))b.onclick=()=>{saveLayout(l=>{const i=l.order.indexOf(k),j=i+ +b.dataset.mv;if(j>=0&&j<l.order.length)[l.order[i],l.order[j]]=[l.order[j],l.order[i]]});b.focus()};
   $(`section[data-box=${k}] h2 button`).onclick=()=>{shut[k]=!shut[k];try{localStorage.setItem('toudeux.shut',JSON.stringify(shut))}catch(e){}render()}}
 $('#relay').onclick=()=>{shut={};try{localStorage.removeItem('toudeux.shut')}catch(e){}saveLayout(l=>{l.order=BOXES;for(const k of BOXES)l[k]={}})};
-$('#gear').onclick=()=>{$('#settings').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('#settings').focus({preventScroll:true})};
+$('#gear').onclick=()=>{panel();$('#colors').showModal();$('#colors').scrollTop=0};
+$('#gearclose').onclick=()=>$('#colors').close();
+$('#colors').addEventListener('click',e=>{if(e.target==e.currentTarget&&e.clientX<e.currentTarget.getBoundingClientRect().left)e.currentTarget.close()});
+// the phone's back button closes an open pane before it leaves the app
+window.goBack=()=>{const d=$$('dialog[open]').pop();if(d)d.close();return!!d};
 for(const d of $$('#picks details')){const k=d.dataset.k,read=()=>toHex(Object.fromEntries(Object.keys(PARTS).map(p=>[p,+$('#'+p+'-'+k).value])));
   d.ontoggle=()=>sliders(k);
   d.addEventListener('click',e=>{const h=e.target.dataset?.h;if(h){saveColors({...chosen(),[k]:h});sliders(k)}});
