@@ -146,6 +146,27 @@ dialog label input{display:block;width:100%;min-height:44px;margin-top:4px;paddi
 #doneitems button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--soft);border-radius:4px;background:none;font-weight:700;cursor:pointer}
 </style>
 <dialog id="pastdlg" aria-label="Completed items"><h3>Completed items</h3><p>Restore puts an item back in its box, not ticked. Cleared items are kept here for about six months.</p><div id="doneitems"></div><div class="btns"><button type="button" class="go" id="pastclose">Close</button><button type="button" id="erase">Erase cleared items</button></div></dialog>
+<style>
+#hist{position:fixed;inset:0 0 0 auto;width:min(760px,100vw);max-width:none;height:100%;max-height:none;margin:0;padding:0 16px 48px;border-radius:0;overflow-y:auto;overscroll-behavior:contain;background:light-dark(#fff,#141414);color:var(--ink)}
+#hist::backdrop{background:#0007}#hist .bar{background:light-dark(#fff,#141414)}#hist .bar h3{overflow-wrap:anywhere}
+#histclose{min-height:40px;padding:0 18px;border:1px solid currentColor;border-radius:4px;background:none;font-weight:700;cursor:pointer}
+.hs{margin:18px 0 26px}.hs h4{margin:0 0 4px;font-size:16px}.hs>p{margin:0 0 10px;color:var(--soft);font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}.tiles div{padding:12px;border-radius:8px;background:color-mix(in srgb,var(--h) 16%,transparent)}.tiles b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}.tiles span{font-size:13px;color:var(--soft)}
+.heatw{display:flex;gap:3px}.heat{display:flex;gap:3px;overflow-x:auto;padding-bottom:8px}
+.wk,.dn{display:grid;grid-template-rows:14px repeat(7,18px);gap:3px;flex:none}.dn{font-size:10px;line-height:18px;color:var(--soft);width:14px}
+.wk i{font-style:normal;font-size:11px;line-height:14px;color:var(--soft);white-space:nowrap;width:18px;overflow:visible}
+.heat button,.heat span{display:block;width:18px;height:18px;padding:0;border:0;border-radius:4px;background:light-dark(#00000014,#ffffff17);cursor:pointer}.heat span{cursor:default}
+.heat .on{background:var(--h)}.heat .today{outline:2px solid var(--ink);outline-offset:1px}.heat .x{visibility:hidden}
+.bars{display:flex;align-items:flex-end;gap:4px;height:130px;border-bottom:1px solid var(--line)}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;font-size:11px;color:var(--soft);font-variant-numeric:tabular-nums}
+.bars span{width:100%;max-width:30px;border-radius:3px 3px 0 0;background:var(--h);min-height:2px}
+.blab{display:flex;gap:4px;margin-top:4px}.blab span{flex:1;text-align:center;font-size:10px;color:var(--soft);white-space:nowrap}
+.wd div,.cmp div{display:grid;grid-template-columns:46px minmax(0,1fr) 44px;align-items:center;gap:8px;min-height:28px;font-size:14px}.cmp div{grid-template-columns:minmax(0,9em) minmax(0,1fr) 44px}
+.tr{display:block;height:14px;border-radius:3px;background:light-dark(#00000014,#ffffff17)}.tr i{display:block;height:100%;border-radius:3px;background:var(--h)}.wd b,.cmp b{text-align:right;font-variant-numeric:tabular-nums}.cmp span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ah{padding:14px 0;border-top:1px solid var(--line)}.ah>button{display:block;margin:0 0 2px;padding:0;border:0;background:none;font-size:17px;font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.ah>p{margin:0 0 8px;font-size:13px;color:var(--soft)}
+.hbar div{display:flex;gap:6px}
+</style>
+<dialog id="hist" aria-labelledby="histname"><div class="bar"><h3 id="histname"></h3><button type="button" id="histclose">Done</button></div><div id="histbody"></div></dialog>
 <div id="menu" role="menu" hidden></div>
 <div id="toast" role="status" hidden><span></span><button type="button" id="undo">Undo</button></div>
 <script>
@@ -240,7 +261,7 @@ function makeSection(k){
   s.innerHTML='<h2><button type="button"><span></span><em></em></button></h2>';
   $('h2 button',s).onclick=()=>{shut[k]=!shut[k];keepLocal('toudeux.shut',shut);render()};
   if(kind=='plan'){const n=document.createElement('div');n.className='pnote';n.innerHTML='<span></span><textarea rows="1" aria-label="Main focus for today" placeholder="Main focus for today"></textarea>';s.append(n);wireNote($('textarea',n))}
-  if(kind=='habits'){const b=document.createElement('div');b.className='hbar';b.innerHTML='<span></span><button type="button"></button>';s.append(b);$('button',b).onclick=()=>{hcal[k]=!hcal[k];keepLocal('toudeux.hcal',hcal);render()}}
+  if(kind=='habits'){const b=document.createElement('div');b.className='hbar';b.innerHTML='<span></span><div><button type="button" class="hall">History</button><button type="button" class="hx"></button></div>';s.append(b);$('.hall',b).onclick=()=>openHist('*');$('.hx',b).onclick=()=>{hcal[k]=!hcal[k];keepLocal('toudeux.hcal',hcal);render()}}
   const ul=document.createElement('ul'),f=document.createElement('form'),hint=document.createElement('p');ul.dataset.list=k;hint.className='hint';hint.hidden=true;
   hint.textContent=kind=='plan'?'Add times for today. Timed items from your other boxes show up here too.':kind=='habits'?'Add a habit, then tick each day you do it.':'';
   f.innerHTML=`<span class="plus" aria-hidden="true">+</span>${kind=='dated'?`<input class="d" id="new-date-${k}" autocomplete="off" aria-label="Date for new item" title="Date">`:''}${kind=='plan'?`<input type="time" class="tm" id="new-time-${k}" aria-label="Time">`:''}<textarea class="t" id="new-text-${k}" rows="1" aria-label="New item" placeholder="${kind=='habits'?'Add a habit':kind=='plan'?'Add to your day':'Add an item'}"></textarea><button>Add</button>`;
@@ -440,6 +461,7 @@ function render(){
   const n=[...items.values()].filter(i=>i.done&&!i.note).length;
   $('#clear').disabled=!n;$('#clear').textContent=n?`Clear completed (${n})`:'Clear completed';
   $('#day').textContent=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  drawHistory();
 }
 
 // --- day plan: a focus line, today's time slots, and timed items from the other boxes
@@ -505,7 +527,7 @@ function habitRow(id){
   return li;
 }
 function renderHabits(s,ul,k,today){
-  const weeks=lay().weeks,open=!!hcal[k]&&weeks>1,b=$('.hbar button',s);
+  const weeks=lay().weeks,open=!!hcal[k]&&weeks>1,b=$('.hbar .hx',s);
   $('.hbar span',s).textContent=open?`Last ${weeks} weeks`:'Last 7 days';
   b.hidden=weeks<2;b.textContent=open?'Show 7 days':`Show ${weeks} weeks`;b.setAttribute('aria-expanded',open);
   const list=[...items].filter(([,i])=>i.box==k).sort((a,b)=>pk(a[1])-pk(b[1])||a[1].made-b[1].made);
@@ -521,6 +543,64 @@ function renderHabits(s,ul,k,today){
   $('.hint',s).hidden=!!list.length;
 }
 
+// --- habit history: every day checked, the weekly trend and the weekday pattern
+const DAYN=['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'],pct=(a,b)=>b?Math.round(100*a/b)+'%':'0%';
+let histId=null,histSig='';
+function stats(i,today){
+  const has=new Set((i.days||[]).filter(d=>d<=today)),{cur,best}=streak(has,today),sorted=[...has].sort(),first=sorted[0]||today,span=Math.round((day(today)-day(first))/864e5)+1;
+  let last30=0;for(let n=0;n<30;n++)if(has.has(iso(plus(day(today),-n))))last30++;
+  const by=Array(7).fill(0),of=Array(7).fill(0);
+  for(let n=0;n<span;n++){const d=plus(day(first),n);of[d.getDay()]++;if(has.has(iso(d)))by[d.getDay()]++}
+  return{has,cur,best,total:sorted.length,first,span,last30,by,of};
+}
+// one square a day, one column a week, from the week you started (at least the given number of weeks)
+function heat(s,today,weeks,tap){
+  const t=day(today),end=plus(t,6-t.getDay()),f=day(s.first),a=plus(f,-f.getDay()),b=plus(end,1-7*weeks),start=tap&&a<b?a:b,n=Math.round((end-start)/864e5+1)/7,out=[];
+  let lastM=-1;
+  for(let w=0;w<n;w++){
+    const w0=plus(start,7*w),m=plus(w0,6).getMonth(),lab=m!=lastM&&(w+1>=n||plus(w0,13).getMonth()==m)?plus(w0,6).toLocaleDateString('en-US',{month:'short'}):'';if(lab||w)lastM=m;
+    let cells='';
+    for(let k=0;k<7;k++){const d=plus(w0,k),x=iso(d),on=s.has.has(x),cls=(on?'on':'')+(x==today?' today':'');
+      if(d>t)cells+='<span class="x"></span>';
+      else cells+=tap?`<button type="button" data-d="${x}" class="${cls}" aria-pressed="${on}" aria-label="${d.toLocaleDateString('en-US',{weekday:'short',month:'long',day:'numeric',year:'numeric'})}"></button>`:`<span class="${cls}"></span>`}
+    out.push(`<div class="wk"><i>${lab}</i>${cells}</div>`)}
+  return`<div class="heatw"><div class="dn" aria-hidden="true"><i></i><i></i>M<i></i>W<i></i>F<i></i></div><div class="heat">${out.join('')}</div></div>`;
+}
+function histOne(id,i,today){
+  const s=stats(i,today),wk=[],t=day(today),w0=plus(t,-t.getDay());
+  for(let w=11;w>=0;w--){const a=plus(w0,-7*w);let c=0,len=0;for(let k=0;k<7;k++){const d=plus(a,k);if(d<=t){len++;if(s.has.has(iso(d)))c++}}wk.push({a,c,len})}
+  const rate=s.by.map((x,k)=>s.of[k]?x/s.of[k]:0),known=s.span>=14&&s.total>0;
+  let say='Keep checking it off for two weeks to see which days work best for you.';
+  if(known){const hi=rate.indexOf(Math.max(...rate)),lo=rate.indexOf(Math.min(...rate));say=rate[hi]==rate[lo]?'You do this just as often on every day of the week.':`You do this most on ${DAYN[hi]} (${pct(s.by[hi],s.of[hi])}) and skip it most on ${DAYN[lo]} (${pct(s.by[lo],s.of[lo])}).`}
+  return`<div class="hs tiles"><div><b>${s.cur}</b><span>Current streak</span></div><div><b>${s.best}</b><span>Best streak</span></div><div><b>${s.total}</b><span>Days done</span></div><div><b>${pct(s.last30,Math.min(30,s.span))}</b><span>Last 30 days</span></div><div><b>${pct(s.total,s.span)}</b><span>Since ${esc(show(s.first))}</span></div></div>
+<div class="hs"><h4>Every day</h4><p>Tap a square to add or remove a day.</p>${heat(s,today,16,true)}</div>
+<div class="hs"><h4>Days done each week</h4><p>Out of 7, for the last 12 weeks. This week is so far.</p><div class="bars" role="img" aria-label="${esc(wk.map(w=>`week of ${w.a.getMonth()+1}/${w.a.getDate()}: ${w.c} days`).join(', '))}">${wk.map(w=>`<div>${w.c}<span style="height:${w.c/7*100}%"></span></div>`).join('')}</div><div class="blab">${wk.map((w,n)=>`<span>${n%3==2||n==11?(w.a.getMonth()+1)+'/'+w.a.getDate():''}</span>`).join('')}</div></div>
+<div class="hs"><h4>By day of the week</h4><p>${esc(say)}</p><div class="wd">${[1,2,3,4,5,6,0].map(k=>`<div><span>${DAYN[k].slice(0,3)}</span><span class="tr"><i style="width:${rate[k]*100}%"></i></span><b>${pct(s.by[k],s.of[k])}</b></div>`).join('')}</div></div>`;
+}
+function histAll(today){
+  const list=[...items].filter(([,i])=>i.box=='habits').sort((a,b)=>pk(a[1])-pk(b[1])||a[1].made-b[1].made);
+  if(!list.length)return'<p class="hs">No habits yet. Add one in the Habits box.</p>';
+  const st=list.map(([id,i])=>[id,i,stats(i,today)]);
+  return`<div class="hs"><h4>Last 30 days</h4><div class="cmp">${st.map(([,i,s])=>`<div><span>${esc(i.text)}</span><span class="tr"><i style="width:${s.last30/Math.min(30,s.span)*100}%"></i></span><b>${pct(s.last30,Math.min(30,s.span))}</b></div>`).join('')}</div></div>`+
+    st.map(([id,i,s])=>`<div class="ah"><button type="button" data-open="${esc(id)}">${esc(i.text)}</button><p>${s.cur?s.cur+'-day streak · ':''}best ${s.best} · ${s.total} days done</p>${heat(s,today,12,false)}</div>`).join('');
+}
+function drawHistory(){
+  const d=$('#hist');if(!d.open)return;const today=iso(new Date());
+  const i=histId=='*'?null:items.get(histId);if(histId!='*'&&!i)return d.close();
+  const sig=histId+'|'+today+'|'+(i?JSON.stringify([i.text,i.days]):JSON.stringify([...items].filter(([,x])=>x.box=='habits')));
+  if(sig==histSig)return;histSig=sig;
+  d.style.setProperty('--h',colorOf('habits'));
+  const keepX=$('#histbody .heat')?.scrollLeft,top=d.scrollTop;
+  $('#histname').textContent=i?i.text:'All habits';
+  $('#histbody').innerHTML=i?histOne(histId,i,today):histAll(today);
+  for(const h of $$('#histbody .heat'))h.scrollLeft=keepX??h.scrollWidth;
+  d.scrollTop=top;
+}
+function openHist(id){histId=id;histSig='';const d=$('#hist');if(!d.open)d.showModal();drawHistory();d.scrollTop=0;for(const h of $$('#histbody .heat'))h.scrollLeft=h.scrollWidth}
+$('#histclose').onclick=()=>$('#hist').close();
+$('#histbody').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){histId=o.dataset.open;histSig='';drawHistory();$('#hist').scrollTop=0;for(const h of $$('#histbody .heat'))h.scrollLeft=h.scrollWidth;return}
+  const c=e.target.closest('[data-d]');if(c&&histId!='*')toggleDay(histId,c.dataset.d)});
+
 // --- the ⋮ on each row: tap for a menu, or drag it to move the row
 const menu=$('#menu');let menuFor=null;
 function closeMenu(focus){if(menu.hidden)return;menu.hidden=true;if(focus)menuFor?.focus();menuFor=null}
@@ -533,6 +613,7 @@ function openMenu(id,btn){
   if(kind=='list'||kind=='dated')g.push(['Time slot',i.time?[o('Change time',()=>pickTime(id)),o('Remove time',()=>unset(id,'time'))]:[o('Add a time',()=>{put(id,{time:nextHour()});pickTime(id)})]]);
   if(kind!='plan')g.push(['Order',[o('Move up',()=>nudge(id,-1)),o('Move down',()=>nudge(id,1))]]);
   if(listy(k)){const to=boxes().filter(b=>b!=k&&listy(b));if(to.length)g.push(['Move to',to.map(b=>o(nameOf(b),()=>{put(id,{box:b,pos:Date.now()})}))])}
+  if(kind=='habits')g.push(['',[o('History and patterns',()=>openHist(id))]]);
   g.push(['',[o(kind=='habits'?'Delete habit':'Delete',()=>remove([id],kind=='habits'?'Habit deleted':'Item deleted'),'bad')]]);
   menu.replaceChildren(...g.flatMap(([h,os])=>[...(h?[Object.assign(document.createElement('p'),{textContent:h})]:[]),...os.map(x=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.textContent=x.label;if(x.cls)b.className=x.cls;b.onclick=()=>{closeMenu();x.fn()};return b})]));
   menu.hidden=false;menuFor=btn;menu.style.top=menu.style.left='0px';
